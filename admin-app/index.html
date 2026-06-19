@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>爱肝一生 · 监管端</title>
+<style>
+:root {
+  --cp: #007F8C; --cpl: #00A3B5; --cpd: #005F6B; --cpb: #E0F7FA;
+  --cs: #2E7D32; --csb: #E8F5E9; --cw: #F57C00; --cwb: #FFF3E0;
+  --cd: #C62828; --cdb: #FFEBEE; --ci: #1565C0; --cib: #E3F2FD;
+  --bg: #F0F4F8; --bgc: #fff; --bd: #E0E6ED; --bdl: #EEF2F7;
+  --t1: #1A2332; --t2: #5A6D80; --t3: #8FA0B4;
+  --r-sm: 6px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-full: 999px;
+  --sh-sm: 0 1px 3px rgba(0,0,0,.06); --sh-md: 0 4px 12px rgba(0,0,0,.08); --sh-card: 0 2px 8px rgba(0,0,0,.06);
+  --sp-xs: 4px; --sp-sm: 8px; --sp-md: 16px; --sp-lg: 24px; --sp-xl: 32px;
+  --fs-xs: 11px; --fs-sm: 13px; --fs-md: 15px; --fs-lg: 17px; --fs-xl: 20px; --fs-2xl: 24px; --fs-3xl: 36px; --fs-4xl: 48px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:var(--fs-md);color:var(--t1);line-height:1.5;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,select{font-family:inherit;outline:none;font-size:var(--fs-md)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:var(--r-full)}
+
+/* ==================== LAYOUT ==================== */
+#app{display:flex;min-height:100vh}
+
+/* ==================== SIDEBAR ==================== */
+.sidebar{
+  width:260px;background:linear-gradient(180deg,#0F1923,#1a2a3a);color:#fff;flex-shrink:0;
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:100;overflow-y:auto;
+  border-right:1px solid rgba(255,255,255,.06);
+}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:22px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sidebar-logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,rgba(0,180,200,.4),rgba(0,127,140,.2));display:flex;align-items:center;justify-content:center;font-size:22px}
+.sidebar-name{font-size:15px;font-weight:700;line-height:1.2}.sidebar-sub{font-size:10px;opacity:.4;margin-top:1px}
+.side-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.side-nav .nav-label{font-size:9px;text-transform:uppercase;color:rgba(255,255,255,.2);padding:12px 14px 6px;letter-spacing:1px;font-weight:600}
+.side-item{
+  display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;color:rgba(255,255,255,.5);
+  cursor:pointer;font-size:var(--fs-sm);transition:all .2s;position:relative
+}
+.side-item:hover{background:rgba(255,255,255,.04);color:rgba(255,255,255,.8)}
+.side-item.active{background:rgba(0,127,140,.28);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,180,200,.15)}
+.side-item .si-icon{font-size:18px;width:24px;text-align:center}
+.side-item .si-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-full);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sidebar-foot{font-size:10px;color:rgba(255,255,255,.18);padding:14px 18px;border-top:1px solid rgba(255,255,255,.04);text-align:center;line-height:1.6}
+
+/* ==================== MAIN CONTENT ==================== */
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column}
+.main-header{
+  display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:60px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--bdl);position:sticky;top:0;z-index:50
+}
+.main-header .mh-left{display:flex;align-items:center;gap:12px}
+.main-header .mh-title{font-weight:700;font-size:var(--fs-xl)}.main-header .mh-sub{font-size:var(--fs-xs);color:var(--t3)}
+.main-header .mh-right{display:flex;align-items:center;gap:12px}
+.main-content{flex:1;padding:24px;overflow-y:auto}
+
+/* Period tabs */
+.period-tabs{display:inline-flex;gap:0;background:var(--bgc);border-radius:var(--r-full);padding:3px;box-shadow:var(--sh-sm)}
+.period-tab{padding:7px 18px;border-radius:var(--r-full);font-size:var(--fs-xs);cursor:pointer;transition:all .2s;color:var(--t2);background:transparent;font-weight:500;border:none}
+.period-tab.active{background:var(--cp);color:#fff;font-weight:600}
+.btn-refresh{background:var(--bgc);color:var(--t2);border:1px solid var(--bd);padding:6px 14px;border-radius:var(--r-full);font-size:var(--fs-xs)}
+
+/* View */
+.view{display:none}.view.active{display:block;animation:viewIn .25s ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ==================== TAG/BTN ==================== */
+.tag{display:inline-flex;align-items:center;padding:2px 10px;border-radius:var(--r-full);font-size:var(--fs-xs);font-weight:500}
+.tag-p{background:var(--cpb);color:var(--cpd)}.tag-s{background:var(--csb);color:var(--cs)}
+.tag-w{background:var(--cwb);color:var(--cw)}.tag-d{background:var(--cdb);color:var(--cd)}.tag-i{background:var(--cib);color:var(--ci)}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;border-radius:var(--r-sm);background:var(--cp);color:#fff;font-weight:500;cursor:pointer;white-space:nowrap;font-size:var(--fs-md)}
+.btn-o{display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;border-radius:var(--r-sm);background:transparent;border:1px solid var(--bd);color:var(--t2);font-weight:500;cursor:pointer;font-size:var(--fs-md)}
+.btn-sm{padding:6px 12px;font-size:var(--fs-sm)}.btn-block{width:100%}
+
+.card{background:var(--bgc);border-radius:var(--r-md);padding:20px;box-shadow:var(--sh-card);margin-bottom:16px}
+.card-title{font-weight:700;font-size:var(--fs-md);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-title{font-size:var(--fs-lg);font-weight:700}.section-link{font-size:var(--fs-sm);color:var(--cp);cursor:pointer;background:none;border:none}
+
+/* ==================== COCKPIT - VIVID ==================== */
+.cockpit-wrap{background:#080E14;min-height:100vh}
+.cockpit-wrap .cockpit-content{padding:28px;max-width:1600px;margin:0 auto}
+
+/* Animated gradient border cards */
+.cp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px}
+.cp-kpi{
+  background:linear-gradient(135deg,rgba(20,30,45,.95),rgba(28,40,58,.95));border-radius:20px;padding:28px;
+  position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.05);
+  transition:transform .3s,box-shadow .3s;cursor:default
+}
+.cp-kpi:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.cp-kpi::before{content:'';position:absolute;top:0;right:0;width:160px;height:160px;border-radius:50%;
+  transform:translate(40%,-40%);opacity:.08;transition:opacity .3s}
+.cp-kpi:hover::before{opacity:.12}
+.cp-kpi.k1::before{background:radial-gradient(circle,#4DD0E1,transparent)}
+.cp-kpi.k2::before{background:radial-gradient(circle,#66BB6A,transparent)}
+.cp-kpi.k3::before{background:radial-gradient(circle,#EF5350,transparent)}
+.cp-kpi.k4::before{background:radial-gradient(circle,#FFA726,transparent)}
+.cp-kpi .kpi-icon{font-size:36px;margin-bottom:14px;position:relative;z-index:1}
+.cp-kpi .kpi-val{font-size:52px;font-weight:900;line-height:1;position:relative;z-index:1}
+.cp-kpi.k1 .kpi-val{color:#4DD0E1}.cp-kpi.k2 .kpi-val{color:#66BB6A}
+.cp-kpi.k3 .kpi-val{color:#EF5350}.cp-kpi.k4 .kpi-val{color:#FFA726}
+.cp-kpi .kpi-lbl{font-size:var(--fs-sm);color:rgba(255,255,255,.3);margin-top:10px;position:relative;z-index:1}
+.cp-kpi .kpi-chg{font-size:var(--fs-xs);margin-top:6px;position:relative;z-index:1;display:flex;align-items:center;gap:4px}
+.cp-kpi .kpi-chg.up{color:#66BB6A}.cp-kpi .kpi-chg.down{color:#EF5350}
+.cp-kpi .kpi-chg .mini-bar{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.cp-kpi .kpi-chg .mini-bar span{width:3px;border-radius:2px;min-height:3px}
+.cp-kpi.k1 .mini-bar span{background:#4DD0E1}.cp-kpi.k2 .mini-bar span{background:#66BB6A}
+
+/* Alert glow banner */
+.cp-alert-glow{
+  display:flex;align-items:center;gap:18px;padding:18px 28px;border-radius:16px;
+  margin-bottom:24px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(198,40,40,.15),rgba(198,40,40,.05));
+  border:1px solid rgba(198,40,40,.15)
+}
+.cp-alert-glow::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(239,83,80,.08),transparent 60%);animation:alertGlow 3s ease-in-out infinite}
+@keyframes alertGlow{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,-10px)}}
+.cp-alert-glow>*{position:relative;z-index:1}
+.cp-alert-glow .ag-icon{font-size:40px;animation:agPulse 1.5s ease-in-out infinite}
+@keyframes agPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.cp-alert-glow .ag-body{flex:1;color:#fff}
+.cp-alert-glow .ag-body b{font-size:var(--fs-xl)}.cp-alert-glow .ag-body span{color:rgba(255,255,255,.4);margin-left:8px;font-size:var(--fs-sm)}
+.cp-alert-glow button{padding:10px 22px;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;font-size:var(--fs-sm);cursor:pointer;transition:background .2s}
+.cp-alert-glow button:hover{background:rgba(255,255,255,.25)}
+
+/* Chart cards in cockpit */
+.cp-charts{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-bottom:24px}
+.cp-card{
+  background:linear-gradient(135deg,rgba(20,30,45,.9),rgba(28,40,58,.9));border-radius:20px;padding:24px;
+  border:1px solid rgba(255,255,255,.04);position:relative
+}
+.cp-card .cpc-title{font-weight:700;font-size:var(--fs-md);color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.cp-card .cpc-title .icon{font-size:22px}
+/* Donut */
+.cp-donut{position:relative;width:170px;height:170px;margin:0 auto}
+.cp-donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cp-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cp-donut-val{font-size:var(--fs-3xl);font-weight:900;color:#fff}.cp-donut-lbl{font-size:var(--fs-xs);color:rgba(255,255,255,.25)}
+.cp-legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:18px}
+.cp-legend i{font-size:var(--fs-xs);color:rgba(255,255,255,.4);display:flex;align-items:center;gap:6px}
+.cp-legend i::before{content:'';width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* Progress bars in cockpit */
+.cp-progress-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cp-progress-lbl{width:64px;text-align:right;font-size:var(--fs-xs);color:rgba(255,255,255,.3);font-weight:600;flex-shrink:0}
+.cp-progress-bar{flex:1;height:28px;background:rgba(255,255,255,.03);border-radius:6px;overflow:hidden}
+.cp-progress-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:var(--fs-xs);font-weight:700;color:#fff;transition:width .6s;min-width:36px}
+.cp-progress-val{width:44px;text-align:right;font-size:var(--fs-xs);color:rgba(255,255,255,.45);font-weight:700;flex-shrink:0}
+
+/* Bottom grid */
+.cp-bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
+.cp-table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.cp-table th{text-align:left;padding:10px 14px;color:rgba(255,255,255,.25);font-weight:500;border-bottom:1px solid rgba(255,255,255,.06);font-size:var(--fs-xs)}
+.cp-table td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.02);color:rgba(255,255,255,.6)}
+.cp-table .rank{font-weight:800;font-size:var(--fs-lg);width:36px}
+.cp-table .name{color:#fff;font-weight:700}.cp-table .score{font-weight:700}.cp-table .score.g{color:#66BB6A}.cp-table .score.w{color:#FFA726}.cp-table .score.b{color:#EF5350}
+
+/* Activity */
+.cp-act-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03);align-items:flex-start}
+.cp-act-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.cp-act-dot.symptom{background:#42A5F5;box-shadow:0 0 6px rgba(66,165,245,.4)}.cp-act-dot.update{background:#66BB6A;box-shadow:0 0 6px rgba(102,187,106,.4)}.cp-act-dot.alert{background:#EF5350;box-shadow:0 0 6px rgba(239,83,80,.4)}
+.cp-act-text{font-size:var(--fs-sm);color:rgba(255,255,255,.5);flex:1}.cp-act-text b{color:#fff}
+.cp-act-time{font-size:var(--fs-xs);color:rgba(255,255,255,.15)}
+
+/* FU calendar tiles */
+.cp-fu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cp-fu-tile{background:rgba(255,255,255,.02);border-radius:12px;padding:14px;border-left:3px solid #4DD0E1}
+.cp-fu-tile.urgent{border-left-color:#EF5350;background:rgba(239,83,80,.06)}
+.cp-fu-tile.soon{border-left-color:#FFA726;background:rgba(255,167,38,.04)}
+.cp-fu-tile .fu-name{font-weight:700;color:#fff}.cp-fu-tile .fu-meta{font-size:11px;color:rgba(255,255,255,.3);margin-top:4px}
+.cp-fu-tile .fu-date{font-size:12px;margin-top:6px}.cp-fu-tile .fu-countdown{font-weight:700}
+
+/* ==================== PLAIN VIEWS ==================== */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi-card{background:var(--bgc);border-radius:var(--r-md);padding:18px;box-shadow:var(--sh-card);text-align:center}
+.kpi-val{font-size:var(--fs-3xl);font-weight:700;color:var(--cp);line-height:1.1}.kpi-lbl{font-size:var(--fs-xs);color:var(--t3);margin-top:6px}.kpi-sub{font-size:10px;color:var(--t3);margin-top:2px}
+.kpi-card.warn .kpi-val{color:var(--cw)}.kpi-card.danger .kpi-val{color:var(--cd)}.kpi-card.success .kpi-val{color:var(--cs)}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.doc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.doc-card{background:var(--bgc);border-radius:var(--r-md);padding:16px;box-shadow:var(--sh-sm);display:flex;align-items:center;gap:12px}
+.doc-avatar{width:48px;height:48px;border-radius:50%;background:var(--cpb);color:var(--cp);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--fs-lg)}
+.doc-info{flex:1}.doc-name{font-weight:600}.doc-dept{font-size:var(--fs-xs);color:var(--t3)}
+
+.bar-chart-v{display:flex;align-items:flex-end;gap:8px;height:120px}.bar-col-v{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}.bar-val-v{font-size:var(--fs-xs);color:var(--t2);font-weight:500}.bar-fill-v{width:100%;max-width:36px;border-radius:4px 4px 0 0;min-height:4px}.bar-lbl-v{font-size:10px;color:var(--t3)}
+.qtable{width:100%;font-size:var(--fs-sm);border-collapse:collapse}.qtable th{text-align:left;padding:8px 12px;color:var(--t3);font-weight:500;border-bottom:2px solid var(--bdl);font-size:var(--fs-xs)}.qtable td{padding:8px 12px;border-bottom:1px solid var(--bdl)}.qtable .qname{font-weight:600}
+
+.alert-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.alert-summary-item{background:var(--bgc);border-radius:var(--r-md);padding:16px;text-align:center;box-shadow:var(--sh-sm)}.sum-val{font-size:var(--fs-3xl);font-weight:700}.sum-lbl{font-size:var(--fs-xs);color:var(--t3);margin-top:4px}.alert-summary-item.critical .sum-val{color:var(--cd)}.alert-summary-item.high .sum-val{color:var(--cw)}.alert-summary-item.medium .sum-val{color:var(--ci)}.alert-summary-item.low .sum-val{color:var(--cs)}
+.alert-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.alert-card{background:var(--bgc);border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh-card);border:1px solid var(--bdl);cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:all .15s;position:relative;overflow:hidden}.alert-card:hover{box-shadow:var(--sh-md)}.alert-card::after{content:'';position:absolute;top:0;left:0;width:4px;height:100%}.alert-card.level-critical::after{background:var(--cd)}.alert-card.level-high::after{background:var(--cw)}.alert-card.level-medium::after{background:var(--ci)}.alert-card.level-low::after{background:var(--cs)}.alert-card-icon{width:44px;height:44px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}.alert-card.level-critical .alert-card-icon{background:var(--cdb);color:var(--cd)}.alert-card.level-high .alert-card-icon{background:var(--cwb);color:var(--cw)}.alert-card-body{flex:1}.alert-card-name{font-weight:700;font-size:var(--fs-md)}.alert-card-meta{font-size:var(--fs-xs);color:var(--t2);margin-top:4px}.alert-card-items{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.alert-card-items span{padding:2px 8px;border-radius:var(--r-full);font-size:var(--fs-xs);background:var(--bg)}.alert-card-items span.urgent{background:var(--cdb);color:var(--cd);font-weight:600}.alert-card-arrow{color:var(--t3);font-size:20px;margin-top:12px}.alert-card-level{font-size:10px;padding:2px 8px;border-radius:var(--r-full);font-weight:600}.alert-card.level-critical .alert-card-level{background:var(--cdb);color:var(--cd)}.alert-card.level-high .alert-card-level{background:var(--cwb);color:var(--cw)}
+
+.donut-wrap{text-align:center}.donut{position:relative;width:140px;height:140px;margin:0 auto 8px}.donut svg{width:100%;height:100%;transform:rotate(-90deg)}.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.donut-val{font-size:var(--fs-xl);font-weight:700}.donut-lbl{font-size:var(--fs-xs);color:var(--t3)}.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.legend-item{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs)}.legend-dot{width:10px;height:10px;border-radius:50%}
+.activity-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--bdl);font-size:var(--fs-sm)}.activity-time{font-size:var(--fs-xs);color:var(--t3);white-space:nowrap;min-width:70px}.activity-text{color:var(--t2)}.activity-text .name{font-weight:600;color:var(--t1)}
+.detail-row{display:flex;justify-content:space-between;padding:6px 0;font-size:var(--fs-sm)}.detail-label{color:var(--t3)}.detail-val{font-weight:500}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:1000}.modal-sheet{background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;width:100%;max-width:520px;max-height:80vh;overflow-y:auto;padding:var(--sp-lg);animation:slideUp .3s}@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}.sheet-handle{width:36px;height:4px;background:var(--bd);border-radius:var(--r-full);margin:0 auto 16px}
+
+@media(max-width:900px){.cp-kpis{grid-template-columns:repeat(2,1fr)}.cp-charts{grid-template-columns:1fr}.cp-bottom{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.alert-grid{grid-template-columns:1fr}.doc-grid{grid-template-columns:1fr}.chart-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">📊</div>
+      <div><div class="sidebar-name">监管中心</div><div class="sidebar-sub">福瑞医科 · 智能随访平台</div></div>
+    </div>
+    <nav class="side-nav">
+      <div class="nav-label">核心看板</div>
+      <div class="side-item active" data-view="cockpit"><span class="si-icon">🖥️</span>驾驶舱</div>
+      <div class="side-item" data-view="overview"><span class="si-icon">📈</span>总览看板</div>
+      <div class="nav-label">监测管理</div>
+      <div class="side-item" data-view="alerts"><span class="si-icon">🚨</span>预警监测<span class="si-badge" id="alertBadge" style="background:var(--cd);color:#fff;display:none">0</span></div>
+      <div class="side-item" data-view="quality"><span class="si-icon">📋</span>随访质量</div>
+      <div class="side-item" data-view="doctors"><span class="si-icon">👨‍⚕️</span>医生管理</div>
+    </nav>
+    <div class="sidebar-foot">福瑞医科 · 爱肝一生<br>让每一个家庭远离肝癌</div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-area">
+    <header class="main-header">
+      <div class="mh-left"><div><div class="mh-title" id="viewTitle">🖥️ 驾驶舱</div><div class="mh-sub" id="viewSub">福瑞医科 · 智能随访管理平台</div></div></div>
+      <div class="mh-right">
+        <div class="period-tabs" id="periodSwitch">
+          <button class="period-tab active" data-period="month">本月</button>
+          <button class="period-tab" data-period="quarter">本季</button>
+          <button class="period-tab" data-period="year">年度</button>
+        </div>
+        <button class="btn-refresh" onclick="refreshAll()">🔄 刷新</button>
+      </div>
+    </header>
+    <div class="main-content" id="pageContent"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal" style="display:none"><div class="modal-sheet" id="modalContent"></div></div>
+
+<script>
+var SK='ff_patients',SK_SYM='ff_symptoms';
+var DISEASE_TYPES={chb:{name:'慢性乙型肝炎',icon:'🦠'},mafld:{name:'脂肪性肝病',icon:'🫁'},cirrhosis:{name:'肝硬化',icon:'⚠️'},hccPost:{name:'肝癌术后',icon:'🎗️'},chc:{name:'慢性丙型肝炎',icon:'🔬'},ald:{name:'酒精性肝病',icon:'🍺'},aih:{name:'自身免疫性肝病',icon:'🛡️'}};
+var RISK_LABELS={low:'低风险',medium:'中风险',high:'高风险',critical:'极高风险'};
+var dc=['#4DD0E1','#FFA726','#EF5350','#FF4081','#42A5F5','#AB47BC','#FF7043'];
+var riskColors=['#66BB6A','#FFA726','#EF5350','#FF4081'];
+var currentPeriod='month',currentView='cockpit';
+var patients=[],pc=document.getElementById('pageContent');
+
+function loadP(){var r=localStorage.getItem(SK);return r?JSON.parse(r):getSeed()}
+function getSeed(){var n=new Date().toISOString().slice(0,10);return [
+  {id:'p001',name:'张建国',age:52,gender:'male',diseaseType:'chb',riskLevel:'medium',primaryDoctor:'王明辉',enrolledDate:'2025-03-15',medications:[{name:'恩替卡韦',adherence7d:100,remaining:8},{name:'复方鳖甲软肝片',adherence7d:95.2,remaining:3}],fibroScanHistory:[{date:'2025-03-20',lsm:8.5},{date:'2026-03-20',lsm:6.8}],labResults:[{date:'2026-03-20',alt:32,afp:3.2,hbvDna:'<20'}],followUpPlan:[{date:'2026-06-25',status:'upcoming'},{date:'2026-09-25',status:'pending'}],followUpHistory:[{date:'2026-03-20',status:'completed',completion:100},{date:'2025-12-18',status:'completed',completion:100}],healthScore:85,alerts:[],weightLog:[{date:'2026-06-19',weight:72.5}],updatedAt:'2026-06-19T10:30:00'},
+  {id:'p002',name:'李秀芳',age:45,gender:'female',diseaseType:'mafld',riskLevel:'low',primaryDoctor:'陈静',enrolledDate:'2025-08-01',medications:[{name:'维生素E',adherence7d:88,remaining:15}],fibroScanHistory:[{date:'2025-08-05',lsm:6.2},{date:'2026-02-15',lsm:5.5}],labResults:[{date:'2026-02-15',alt:42,afp:2.1}],followUpPlan:[{date:'2026-08-15',status:'pending'}],followUpHistory:[{date:'2026-02-15',status:'completed',completion:100}],healthScore:78,alerts:[],weightLog:[{date:'2026-06-19',weight:73.5}],updatedAt:n},
+  {id:'p003',name:'王志强',age:62,gender:'male',diseaseType:'cirrhosis',riskLevel:'high',primaryDoctor:'王明辉',enrolledDate:'2024-11-20',medications:[{name:'恩替卡韦',adherence7d:100,remaining:5},{name:'复方鳖甲软肝片',adherence7d:90,remaining:2}],fibroScanHistory:[{date:'2024-11-25',lsm:18.5},{date:'2026-03-10',lsm:14.2}],labResults:[{date:'2026-03-10',alt:45,afp:8.5,hbvDna:'<20',plt:68,alb:32}],followUpPlan:[{date:'2026-06-10',status:'upcoming'}],followUpHistory:[{date:'2026-03-10',status:'completed',completion:100},{date:'2025-11-25',status:'completed',completion:90}],healthScore:62,alerts:[{type:'warning',text:'腹围较上次增加2cm，建议关注',date:'2026-06-18'}],weightLog:[],updatedAt:n},
+  {id:'p004',name:'陈晓明',age:58,gender:'male',diseaseType:'hccPost',riskLevel:'critical',primaryDoctor:'刘伟',enrolledDate:'2025-01-10',medications:[{name:'恩替卡韦',adherence7d:100,remaining:12},{name:'仑伐替尼',adherence7d:98,remaining:7}],fibroScanHistory:[{date:'2025-01-15',lsm:22.0},{date:'2026-04-20',lsm:18.0}],labResults:[{date:'2026-04-20',alt:38,afp:4.2,hbvDna:'<20'}],followUpPlan:[{date:'2026-06-20',status:'upcoming'},{date:'2026-07-20',status:'pending'}],followUpHistory:[{date:'2026-05-20',status:'completed',completion:100}],healthScore:55,alerts:[{type:'danger',text:'AFP较前次升高，需密切关注',date:'2026-04-20'}],weightLog:[],updatedAt:n},
+  {id:'p005',name:'赵丽华',age:38,gender:'female',diseaseType:'chc',riskLevel:'low',primaryDoctor:'陈静',enrolledDate:'2026-02-01',medications:[{name:'索磷布韦/维帕他韦',adherence7d:100,remaining:0}],fibroScanHistory:[{date:'2026-02-05',lsm:5.5}],labResults:[{date:'2026-05-15',alt:22,afp:1.8}],followUpPlan:[{date:'2026-08-15',status:'pending'}],followUpHistory:[{date:'2026-05-15',status:'completed',completion:100}],healthScore:92,alerts:[],weightLog:[],updatedAt:n}
+]}
+function getSym(){return JSON.parse(localStorage.getItem(SK_SYM)||'{}')}
+function refresh(){var d=loadP();if(!d||d.length===0){d=getSeed();localStorage.setItem(SK,JSON.stringify(d))}patients=d}
+
+function fmtDt(iso){if(!iso)return'';var d=new Date(iso);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function pl(){return currentPeriod==='month'?'本月':currentPeriod==='quarter'?'本季度':'本年度'}
+function ml(n){var m=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],now=new Date(),r=[];for(var i=n-1;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);r.push(m[d.getMonth()])}return r}
+function getRange(){var now=new Date(),start=new Date(now);if(currentPeriod==='month')start.setDate(1);else if(currentPeriod==='quarter')start.setMonth(Math.floor(now.getMonth()/3)*3,1);else start.setMonth(0,1);start.setHours(0,0,0,0);return{start:start,end:now}}
+
+// ==================== STATS ====================
+function docsStats(){var r=getRange(),docs={};patients.forEach(function(p){var d=p.primaryDoctor||'未知';if(!docs[d])docs[d]={name:d,patients:0,followUps:0,completed:0,upcoming:0,alerts:0,adherence:0,adhCount:0,lowAdh:0,patientsWithFU:0,patientsList:[]};docs[d].patients++;docs[d].patientsList.push(p);p.followUpHistory.forEach(function(f){var fd=new Date(f.date);if(fd>=r.start&&fd<=r.end){docs[d].followUps++;if(f.completion>=80)docs[d].completed++}});p.followUpPlan.filter(function(f){return f.status==='upcoming'}).forEach(function(){docs[d].upcoming++});if(p.alerts&&p.alerts.length>0)docs[d].alerts++;p.medications.forEach(function(m){docs[d].adherence+=m.adherence7d;docs[d].adhCount++;if(m.adherence7d<80)docs[d].lowAdh++});if(p.followUpHistory.length>0)docs[d].patientsWithFU++});return Object.values(docs).map(function(d){d.avgAdh=d.adhCount>0?Math.round(d.adherence/d.adhCount):0;d.compRate=d.followUps>0?Math.round(d.completed/d.followUps*100):0;return d}).sort(function(a,b){return b.patients-a.patients})}
+function totalStats(){var r=getRange(),t=patients.length,af=0,cf=0,ac=0,at=0,ac2=0,lowAdh=0,enrolled=0;patients.forEach(function(p){p.followUpHistory.forEach(function(f){var fd=new Date(f.date);if(fd>=r.start&&fd<=r.end){af++;if(f.completion>=80)cf++}});if(p.alerts&&p.alerts.length>0)ac++;p.medications.forEach(function(m){at+=m.adherence7d;ac2++;if(m.adherence7d<80)lowAdh++});if(new Date(p.enrolledDate)<=r.end)enrolled++});return{total:t,enrolled:enrolled,activeFUs:af,completedFUs:cf,compRate:af>0?Math.round(cf/af*100):0,alertCount:ac,avgAdh:ac2>0?Math.round(at/ac2):0,lowAdh:lowAdh}}
+function diseaseDist(){var d={};patients.forEach(function(p){d[p.diseaseType]=(d[p.diseaseType]||0)+1});return d}
+function riskDist(){var d={low:0,medium:0,high:0,critical:0};patients.forEach(function(p){d[p.riskLevel]++});return d}
+
+function alertMonitor(){
+  var alerts=[];patients.forEach(function(p){
+    var ll=(p.labResults||[])[0]||{},lf=(p.fibroScanHistory||[]).slice(-1)[0]||{},sc=p.healthScore||0;
+    var a={pid:p.id,name:p.name,age:p.age,diseaseType:p.diseaseType,riskLevel:p.riskLevel,doctor:p.primaryDoctor,level:'low',title:'低危',icon:'💡',items:[],scores:{lsm:lf.lsm||0,alt:ll.alt||0,afp:ll.afp||0,score:sc}};
+    if(p.riskLevel==='critical'||sc<60||(ll.afp!==undefined&&ll.afp>=7)||(lf.lsm!==undefined&&lf.lsm>=13)){a.level='critical';a.title='极高危';a.icon='🚨';if(ll.afp>=7)a.items.push('AFP '+ll.afp+' 异常升高');if(lf.lsm>=13)a.items.push('LSM '+lf.lsm+' kPa ≥13');if(sc<60)a.items.push('健康评分 '+sc+' 偏低');if(p.riskLevel==='critical')a.items.push('极高风险人群')}
+    else if(p.riskLevel==='high'||sc<70||(ll.afp!==undefined&&ll.afp>=4)||(lf.lsm!==undefined&&lf.lsm>=9.7)){a.level='high';a.title='高危';a.icon='⚠️';if(ll.afp>=4)a.items.push('AFP '+ll.afp+' 需复查');if(lf.lsm>=9.7)a.items.push('LSM '+lf.lsm+' kPa 进展期');if(sc<70)a.items.push('健康评分 '+sc);a.items.push('建议48h内跟进')}
+    else if(p.riskLevel==='medium'||sc<80||(ll.alt!==undefined&&ll.alt>35)){a.level='medium';a.title='中危';a.icon='🟡';if(ll.alt>35)a.items.push('ALT '+ll.alt+' 异常');if(sc<80)a.items.push('健康评分波动');a.items.push('建议本周随访')}
+    else{a.items.push('常规观察')}
+    alerts.push(a);
+  });return alerts.sort(function(a,b){var o={critical:0,high:1,medium:2,low:3};return o[a.level]-o[b.level]});
+}
+
+function monthlyFU(){var months=ml(6),now=new Date(),data=[];for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),total=0,comp=0;patients.forEach(function(p){p.followUpHistory.forEach(function(f){var fd=new Date(f.date);if(fd.getMonth()===d.getMonth()&&fd.getFullYear()===d.getFullYear()){total++;if(f.completion>=80)comp++}})});data.push({month:months[5-i],total:total,comp:comp,rate:total>0?Math.round(comp/total*100):0})}return data}
+
+function recentActivity(){
+  var acts=[],syms=getSym();Object.keys(syms).forEach(function(pid){(syms[pid]||[]).slice(-3).forEach(function(s){acts.push({time:s.date,text:'<b>患者</b> 记录了症状：'+s.text,type:'symptom'})})});
+  patients.forEach(function(p){if(p.updatedAt)acts.push({time:p.updatedAt.slice(0,10),text:'<b>'+p.name+'</b> 更新了健康档案',type:'update'});(p.alerts||[]).forEach(function(a){acts.push({time:a.date,text:'<b>'+p.name+'</b> '+a.text,type:'alert'})})});
+  acts.sort(function(a,b){return new Date(b.time)-new Date(a.time)});return acts.slice(0,20);
+}
+function donutS(dist,size){
+  var total=Object.values(dist).reduce(function(a,b){return a+b},0),c=size/2,r=c-14,circ=2*Math.PI*r,off=0;
+  var segs=[];Object.entries(dist).forEach(function(e,i){var sl=(e[1]/total)*circ;segs.push('<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="'+(dc[i]||'#ccc')+'" stroke-width="20" stroke-dasharray="'+sl+' '+(circ-sl)+'" stroke-dashoffset="'+(-off)+'" stroke-linecap="round"/>');off+=sl});
+  return segs.join('')
+}
+
+// ==================== INIT ====================
+(function init(){
+  refresh();
+  document.querySelectorAll('.side-item').forEach(function(b){b.addEventListener('click',function(){switchView(b.dataset.view)})});
+  document.querySelectorAll('.period-tab').forEach(function(b){b.addEventListener('click',function(){currentPeriod=b.dataset.period;document.querySelectorAll('.period-tab').forEach(function(x){x.classList.toggle('active',x.dataset.period===currentPeriod)});render()})});
+  document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)this.style.display='none'});
+  render();
+})();
+
+function switchView(view){
+  currentView=view;
+  document.querySelectorAll('.side-item').forEach(function(b){b.classList.toggle('active',b.dataset.view===view)});
+  var titles={cockpit:'🖥️ 驾驶舱',overview:'📈 总览看板',alerts:'🚨 预警监测',quality:'📋 随访质量',doctors:'👨‍⚕️ 医生管理'};
+  document.getElementById('viewTitle').textContent=titles[view]||view;
+  render();
+}
+
+function render(){
+  refresh();
+  var mc=document.getElementById('pageContent');
+  var isVivid=(currentView==='cockpit');
+  mc.parentElement.parentElement.style.background=isVivid?'#080E14':'#F0F4F8';
+  document.querySelector('.main-header').style.background=isVivid?'rgba(8,14,20,.95)':'rgba(255,255,255,.92)';
+  document.querySelector('.main-header').style.borderBottomColor=isVivid?'rgba(255,255,255,.06)':'var(--bdl)';
+  document.querySelector('.main-header').style.color=isVivid?'#fff':'var(--t1)';
+  switch(currentView){case'cockpit':renderCockpit();break;case'overview':renderOverview();break;case'alerts':renderAlerts();break;case'quality':renderQuality();break;case'doctors':renderDoctors();break}
+  // Update alert badge
+  var sig=alertMonitor().filter(function(a){return a.level==='critical'||a.level==='high'}).length;
+  var b=document.getElementById('alertBadge');if(b){if(sig>0){b.style.display='flex';b.textContent=sig}else b.style.display='none'}
+}
+
+// ==================== COCKPIT ====================
+function renderCockpit(){
+  var s=totalStats(),docs=docsStats(),dist=diseaseDist(),rd=riskDist(),totalD=Object.values(dist).reduce(function(a,b){return a+b},0);
+  var alerts=alertMonitor(),fuData=monthlyFU(),maxFU=Math.max.apply(null,fuData.map(function(d){return d.total}));
+  var acts=recentActivity(),plb=pl();
+  var h='<div class="cockpit-wrap"><div class="cockpit-content">';
+
+  // KPI tiles with mini sparklines
+  h+='<div class="cp-kpis">';
+  h+='<div class="cp-kpi k1"><div class="kpi-icon">👥</div><div class="kpi-val">'+s.total+'</div><div class="kpi-lbl">管理患者总数</div><div class="kpi-chg up"><div class="mini-bar"><span style="height:6px;"></span><span style="height:10px;"></span><span style="height:4px;"></span><span style="height:12px;"></span><span style="height:7px;"></span><span style="height:9px;"></span></div>活跃 '+patients.filter(function(p){return p.followUpHistory.length>0}).length+' 人 · '+plb+'新入 '+s.enrolled+'</div></div>';
+  h+='<div class="cp-kpi k2"><div class="kpi-icon">💊</div><div class="kpi-val">'+s.avgAdh+'%</div><div class="kpi-lbl">平均用药依从率</div><div class="kpi-chg '+(s.avgAdh>=80?'up':'down')+'">'+(s.avgAdh>=90?'● 优秀':s.avgAdh>=80?'● 良好':'● 需改进')+' · 低依从 '+s.lowAdh+' 项</div></div>';
+  h+='<div class="cp-kpi k3"><div class="kpi-icon">🚨</div><div class="kpi-val">'+s.alertCount+'</div><div class="kpi-lbl">预警患者</div><div class="kpi-chg '+(s.alertCount>0?'down':'up')+'">'+(s.alertCount>0?'需重点关注 '+s.alertCount+' 位':'暂无预警 ✓')+'</div></div>';
+  h+='<div class="cp-kpi k4"><div class="kpi-icon">📅</div><div class="kpi-val">'+s.compRate+'%</div><div class="kpi-lbl">'+plb+'随访完成率</div><div class="kpi-chg '+(s.compRate>=80?'up':'down')+'">完成 '+s.completedFUs+'/'+s.activeFUs+' 次随访</div></div>';
+  h+='</div>';
+
+  // Critical alert glowing banner
+  var criticals=alerts.filter(function(a){return a.level==='critical'});
+  if(criticals.length>0){
+    h+='<div class="cp-alert-glow"><div class="ag-icon">🚨</div><div class="ag-body"><b>'+criticals.length+'</b><span>位极高风险患者需要立即关注</span><div style="font-size:var(--fs-xs);color:rgba(255,255,255,.25);margin-top:4px;">'+criticals.map(function(a){return a.name}).join('、')+'</div></div><button onclick="switchView(\'alerts\')">查看详情 →</button></div>';
+  }
+
+  // Charts
+  h+='<div class="cp-charts">';
+  // Donut + bars
+  h+='<div class="cp-card"><div class="cpc-title"><span class="icon">🦠</span>病种分布</div>';
+  h+='<div style="display:flex;align-items:center;gap:20px;"><div class="cp-donut"><svg viewBox="0 0 170 170">'+donutS(dist,170)+'</svg><div class="cp-donut-center"><div class="cp-donut-val">'+totalD+'</div><div class="cp-donut-lbl">总患者</div></div></div><div style="flex:1;">';
+  Object.keys(dist).sort(function(a,b){return(dist[b]||0)-(dist[a]||0)}).slice(0,6).forEach(function(k,i){
+    var v=dist[k]||0,pct=Math.round(v/totalD*100);
+    h+='<div class="cp-progress-row"><span class="cp-progress-lbl">'+DISEASE_TYPES[k].name+'</span><div class="cp-progress-bar"><div class="cp-progress-fill" style="width:'+pct+'%;background:'+dc[i]+';">'+v+'人</div></div></div>';
+  });
+  h+='</div></div></div>';
+  // Risk + Trend
+  h+='<div class="cp-card"><div class="cpc-title"><span class="icon">⚠️</span>风险分层 & 随访趋势</div>';
+  var maxR=Math.max.apply(null,['low','medium','high','critical'].map(function(k){return rd[k]||0}));
+  ['low','medium','high','critical'].forEach(function(k,i){
+    var v=rd[k]||0,pct=Math.round(v/Math.max(1,totalD)*100);
+    h+='<div class="cp-progress-row"><span class="cp-progress-lbl">'+RISK_LABELS[k]+'</span><div class="cp-progress-bar"><div class="cp-progress-fill" style="width:'+pct+'%;background:'+riskColors[i]+';">'+v+'人 ('+pct+'%)</div></div></div>';
+  });
+  h+='<div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06);">';
+  fuData.forEach(function(d,i){
+    h+='<div class="cp-progress-row"><span class="cp-progress-lbl">'+d.month+'</span><div class="cp-progress-bar"><div class="cp-progress-fill" style="width:'+d.rate+'%;background:'+(d.rate>=90?'#66BB6A':d.rate>=80?'#FFA726':'#EF5350')+';">'+d.total+'次</div></div><span class="cp-progress-val">'+d.rate+'%</span></div>';
+  });
+  h+='</div></div></div>';
+
+  // Bottom
+  h+='<div class="cp-bottom">';
+  // Leaderboard
+  h+='<div class="cp-card"><div class="cpc-title"><span class="icon">🏆</span>医生绩效榜 ('+plb+')</div><table class="cp-table"><thead><tr><th></th><th>医生</th><th>患者</th><th>随访</th><th>完成率</th><th>依从</th><th>预警</th></tr></thead><tbody>';
+  docs.slice(0,5).forEach(function(d,i){
+    var m='';if(i===0)m='👑';else if(i===1)m='🥈';else if(i===2)m='🥉';else m=i+1;
+    h+='<tr><td class="rank">'+m+'</td><td class="name">'+d.name+'</td><td>'+d.patients+'人</td><td>'+d.followUps+'次</td><td class="score '+(d.compRate>=90?'g':d.compRate>=70?'w':'b')+'">'+d.compRate+'%</td><td class="score '+(d.avgAdh>=90?'g':d.avgAdh>=80?'w':'b')+'">'+d.avgAdh+'%</td><td style="color:'+(d.alerts>0?'var(--cd)':'var(--cs)')+';">'+d.alerts+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  // Activity feed
+  h+='<div class="cp-card"><div class="cpc-title"><span class="icon">🕐</span>最近动态</div>';
+  acts.slice(0,10).forEach(function(a){h+='<div class="cp-act-item"><div class="cp-act-dot '+a.type+'"></div><div style="flex:1"><div class="cp-act-text">'+a.text+'</div><div class="cp-act-time">'+a.time+'</div></div></div>'});
+  h+='</div></div>';
+
+  // 30-day FU calendar
+  var upcoming=[];
+  patients.forEach(function(p){p.followUpPlan.filter(function(f){return f.status==='upcoming'}).forEach(function(f){var du=Math.ceil((new Date(f.date)-new Date())/86400000);if(du<=30)upcoming.push({p:p,fu:f,du:du})})});
+  upcoming.sort(function(a,b){return a.du-b.du});
+  if(upcoming.length>0){
+    h+='<div class="cp-card"><div class="cpc-title"><span class="icon">📅</span>未来30天随访日历 · '+upcoming.length+' 项</div><div class="cp-fu-grid">';
+    upcoming.slice(0,12).forEach(function(x){
+      var cls=x.du<=3?'urgent':x.du<=7?'soon':'';
+      var urgency=x.du<=3?'#EF5350':x.du<=7?'#FFA726':'#4DD0E1';
+      h+='<div class="cp-fu-tile '+cls+'" style="border-left-color:'+urgency+';"><div class="fu-name">'+x.p.name+'</div><div class="fu-meta">'+DISEASE_TYPES[x.p.diseaseType].name+' · '+RISK_LABELS[x.p.riskLevel]+' · '+x.fu.type+'</div><div class="fu-date">'+x.fu.date+' <span class="fu-countdown" style="color:'+urgency+';">'+(x.du<=0?'今天':x.du+'天后')+'</span></div></div>';
+    });
+    h+='</div></div>';
+  }
+  h+='</div></div>';
+  pc.innerHTML=h;
+}
+
+// ==================== OVERVIEW ====================
+function renderOverview(){
+  var s=totalStats(),docs=docsStats(),dist=diseaseDist(),rd=riskDist(),totalD=Object.values(dist).reduce(function(a,b){return a+b},0);
+  var maxRisk=Math.max.apply(null,['low','medium','high','critical'].map(function(k){return rd[k]||0}));
+  var fuData=monthlyFU(),maxFU=Math.max.apply(null,fuData.map(function(d){return d.total}));
+  var acts=recentActivity(),plb=pl();
+  var h='';
+  // KPI
+  h+='<div class="kpi-grid">';
+  h+='<div class="kpi-card"><div class="kpi-val">'+s.total+'</div><div class="kpi-lbl">管理患者总数</div><div class="kpi-sub">活跃 '+patients.filter(function(p){return p.followUpHistory.length>0}).length+' 人 · '+plb+'新入 '+s.enrolled+'</div></div>';
+  h+='<div class="kpi-card success"><div class="kpi-val">'+s.compRate+'%</div><div class="kpi-lbl">'+plb+'随访完成率</div><div class="kpi-sub">完成 '+s.completedFUs+'/'+s.activeFUs+' 次</div></div>';
+  h+='<div class="kpi-card warn"><div class="kpi-val">'+s.avgAdh+'%</div><div class="kpi-lbl">平均用药依从率</div><div class="kpi-sub">低依从 '+s.lowAdh+' 项</div></div>';
+  h+='<div class="kpi-card'+(s.alertCount>0?' danger':'')+'"><div class="kpi-val">'+s.alertCount+'</div><div class="kpi-lbl">预警患者</div><div class="kpi-sub">'+(s.alertCount>0?'需关注':'暂无')+'</div></div>';
+  h+='</div>';
+  // Charts
+  h+='<div class="chart-row">';
+  h+='<div class="card"><div class="card-title">🦠 病种分布</div><div class="donut-wrap"><div class="donut"><svg viewBox="0 0 140 140">'+donutS(dist,140)+'</svg><div class="donut-center"><div class="donut-val">'+totalD+'</div><div class="donut-lbl">总患者</div></div></div><div class="legend">';Object.keys(dist).forEach(function(k,i){h+='<div class="legend-item"><div class="legend-dot" style="background:'+dc[i]+';"></div>'+DISEASE_TYPES[k].name+' '+dist[k]+'人</div>'});h+='</div></div>';
+  h+='<div class="card"><div class="card-title">⚠️ 风险分层</div><div class="bar-chart-v">';['low','medium','high','critical'].forEach(function(k,i){h+='<div class="bar-col-v"><div class="bar-val-v">'+(rd[k]||0)+'</div><div class="bar-fill-v" style="height:'+((rd[k]||0)/Math.max(1,maxRisk)*80)+'px;background:'+riskColors[i]+';"></div><div class="bar-lbl-v">'+RISK_LABELS[k]+'</div></div>'});h+='</div></div></div>';
+  // FU trend
+  h+='<div class="card"><div class="card-title">📈 近6月随访完成趋势</div><div class="bar-chart-v">';
+  fuData.forEach(function(d){h+='<div class="bar-col-v"><div class="bar-val-v">'+d.rate+'%</div><div class="bar-fill-v" style="height:'+(maxFU>0?(d.total/Math.max(1,maxFU))*80:10)+'px;background:'+(d.rate>=90?'var(--cs)':d.rate>=80?'var(--cw)':'var(--cd)')+';"></div><div class="bar-lbl-v">'+d.month+'</div></div>'});
+  h+='</div></div>';
+  // Activity
+  h+='<div class="card"><div class="card-title">🕐 最近动态</div>';
+  acts.slice(0,8).forEach(function(a){h+='<div class="activity-item"><span class="activity-time">'+a.time+'</span><span class="activity-text">'+a.text+'</span></div>'});
+  h+='</div>';
+  pc.innerHTML=h;
+}
+
+// ==================== ALERTS ====================
+function renderAlerts(){
+  var alerts=alertMonitor();var st={critical:0,high:0,medium:0,low:0};alerts.forEach(function(a){st[a.level]++});
+  var h='';
+  h+='<div class="alert-summary"><div class="alert-summary-item critical"><div class="sum-val">'+st.critical+'</div><div class="sum-lbl">🚨 极高危</div></div><div class="alert-summary-item high"><div class="sum-val">'+st.high+'</div><div class="sum-lbl">⚠️ 高危</div></div><div class="alert-summary-item medium"><div class="sum-val">'+st.medium+'</div><div class="sum-lbl">🟡 中危</div></div><div class="alert-summary-item low"><div class="sum-val">'+st.low+'</div><div class="sum-lbl">💡 低危</div></div></div>';
+  h+='<div class="alert-grid">';
+  alerts.forEach(function(a){var d=DISEASE_TYPES[a.diseaseType];h+='<div class="alert-card level-'+a.level+'" onclick="openPatient(\''+a.pid+'\')"><div class="alert-card-icon">'+a.icon+'</div><div class="alert-card-body"><div style="display:flex;align-items:center;gap:8px;"><span class="alert-card-name">'+a.name+'</span><span class="alert-card-level">'+a.title+'</span></div><div class="alert-card-meta">'+d.name+' · '+RISK_LABELS[a.riskLevel]+' · '+a.doctor+' · '+a.age+'岁 · 健康评分 '+a.scores.score+'</div><div class="alert-card-items">';a.items.forEach(function(item,i){h+='<span class="'+(i===0&&(a.level==='critical'||a.level==='high')?'urgent':'')+'">'+item+'</span>'});h+='</div></div><span class="alert-card-arrow">›</span></div>'});
+  h+='</div>';
+  if(alerts.length===0)h+='<div style="text-align:center;padding:48px;color:var(--t3);"><div style="font-size:48px;">✅</div>暂无预警患者</div>';
+  // Detail table
+  h+='<div class="card" style="margin-top:16px;"><div class="card-title">📋 预警患者明细表</div><table class="qtable"><thead><tr><th>患者</th><th>病种</th><th>风险</th><th>LSM</th><th>AFP</th><th>ALT</th><th>评分</th><th>医生</th><th>预警级别</th></tr></thead><tbody>';
+  alerts.forEach(function(a){var lc=a.level==='critical'?'var(--cd)':a.level==='high'?'var(--cw)':a.level==='medium'?'var(--ci)':'var(--cs)';h+='<tr style="cursor:pointer" onclick="openPatient(\''+a.pid+'\')"><td class="qname">'+a.name+'</td><td>'+DISEASE_TYPES[a.diseaseType].name+'</td><td>'+RISK_LABELS[a.riskLevel]+'</td><td>'+a.scores.lsm+' kPa</td><td>'+(a.scores.afp||'--')+'</td><td>'+(a.scores.alt||'--')+'</td><td>'+a.scores.score+'</td><td>'+a.doctor+'</td><td style="color:'+lc+';font-weight:600;">'+a.title+'</td></tr>'});
+  h+='</tbody></table></div>';
+  pc.innerHTML=h;
+}
+
+// ==================== QUALITY ====================
+function renderQuality(){
+  var docs=docsStats(),fuData=monthlyFU(),maxFU=Math.max.apply(null,fuData.map(function(d){return d.total}));
+  var plb=pl(),totalFUs=docs.reduce(function(s,d){return s+d.followUps},0),totalComp=docs.reduce(function(s,d){return s+d.completed},0);
+  var avgAdh=docs.length>0?Math.round(docs.reduce(function(s,d){return s+d.avgAdh},0)/docs.length):0;
+  var h='';
+  h+='<div class="kpi-grid">';
+  h+='<div class="kpi-card success"><div class="kpi-val">'+(totalFUs>0?Math.round(totalComp/totalFUs*100):0)+'%</div><div class="kpi-lbl">'+plb+'随访完成率</div><div class="kpi-sub">'+totalComp+'/'+totalFUs+' 次</div></div>';
+  h+='<div class="kpi-card"><div class="kpi-val">'+totalFUs+'</div><div class="kpi-lbl">'+plb+'随访总量</div><div class="kpi-sub">全部医生合计</div></div>';
+  h+='<div class="kpi-card success"><div class="kpi-val">'+avgAdh+'%</div><div class="kpi-lbl">平均依从率</div><div class="kpi-sub">用药依从性</div></div>';
+  h+='<div class="kpi-card warn"><div class="kpi-val">'+docs.filter(function(d){return d.compRate<80}).length+'</div><div class="kpi-lbl">完成率<80%医生</div><div class="kpi-sub">需关注改进</div></div>';
+  h+='</div>';
+  // FU trend
+  h+='<div class="card"><div class="card-title">📈 近6月随访完成趋势</div><div class="bar-chart-v">';fuData.forEach(function(d){h+='<div class="bar-col-v"><div class="bar-val-v">'+d.rate+'%</div><div class="bar-fill-v" style="height:'+(maxFU>0?(d.total/Math.max(1,maxFU))*80:10)+'px;background:'+(d.rate>=90?'var(--cs)':d.rate>=80?'var(--cw)':'var(--cd)')+';"></div><div class="bar-lbl-v">'+d.month+'</div></div>'});h+='</div></div>';
+  // Quality table
+  h+='<div class="card"><div class="card-title">📋 随访质量明细表 ('+plb+')</div><table class="qtable"><thead><tr><th>医生</th><th>管理患者</th><th>'+plb+'随访</th><th>完成</th><th>完成率</th><th>待随访</th><th>预警</th><th>依从率</th><th>低依从</th></tr></thead><tbody>';
+  docs.forEach(function(d){h+='<tr><td class="qname">'+d.name+'</td><td>'+d.patients+'人</td><td>'+d.followUps+'次</td><td>'+d.completed+'次</td><td style="color:'+(d.compRate>=90?'var(--cs)':d.compRate>=70?'var(--cw)':'var(--cd)')+';font-weight:600;">'+d.compRate+'%</td><td>'+d.upcoming+'</td><td style="color:'+(d.alerts>0?'var(--cd)':'var(--t2)')+';">'+d.alerts+'</td><td>'+d.avgAdh+'%</td><td>'+(d.lowAdh||0)+'</td></tr>'});
+  h+='</tbody></table></div>';
+  pc.innerHTML=h;
+}
+
+// ==================== DOCTORS ====================
+function renderDoctors(){
+  var docs=docsStats(),plb=pl();
+  var h='';
+  h+='<div class="section-header"><div class="section-title">👨‍⚕️ 医生工作统计 ('+plb+') · 共 '+docs.length+' 位</div></div>';
+  h+='<div class="doc-grid">';
+  docs.forEach(function(d){
+    h+='<div class="doc-card"><div class="doc-avatar">'+d.name[0]+'</div><div class="doc-info"><div class="doc-name">'+d.name+'</div><div class="doc-dept">管理 '+d.patients+' 位患者 · 待随访 '+d.upcoming+' 个 · '+plb+'完成 '+d.completed+'/'+d.followUps+'</div>';
+    h+='<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><span class="tag tag-p">患者 '+d.patients+'</span><span class="tag tag-s">完成 '+d.completed+'</span>';if(d.alerts>0)h+='<span class="tag tag-d">预警 '+d.alerts+'</span>';if(d.lowAdh>0)h+='<span class="tag tag-w">低依从 '+d.lowAdh+'</span>';h+='</div></div>';
+    h+='<div style="display:flex;gap:16px;text-align:center;"><div><div style="font-size:var(--fs-xl);font-weight:700;color:'+(d.compRate>=90?'var(--cs)':d.compRate>=70?'var(--cw)':'var(--cd)')+';">'+d.compRate+'%</div><div style="font-size:10px;color:var(--t3);">完成率</div></div><div><div style="font-size:var(--fs-xl);font-weight:700;color:'+(d.avgAdh>=90?'var(--cs)':d.avgAdh>=80?'var(--cw)':'var(--cd)')+';">'+d.avgAdh+'%</div><div style="font-size:10px;color:var(--t3);">依从率</div></div></div></div>';
+  });
+  h+='</div>';
+  h+='<div class="card" style="margin-top:16px;"><div class="card-title">📋 '+plb+'随访明细</div>';
+  h+='<table class="qtable"><thead><tr><th>医生</th><th>管理患者</th><th>'+plb+'随访</th><th>完成</th><th>完成率</th><th>待随访</th><th>预警</th><th>依从率</th><th>低依从</th></tr></thead><tbody>';
+  docs.forEach(function(d){h+='<tr><td class="qname">'+d.name+'</td><td>'+d.patients+'人</td><td>'+d.followUps+'次</td><td>'+d.completed+'次</td><td style="color:'+(d.compRate>=90?'var(--cs)':d.compRate>=70?'var(--cw)':'var(--cd)')+';font-weight:600;">'+d.compRate+'%</td><td>'+d.upcoming+'</td><td style="color:'+(d.alerts>0?'var(--cd)':'var(--t2)')+';">'+d.alerts+'</td><td>'+d.avgAdh+'%</td><td>'+(d.lowAdh||0)+'</td></tr>'});
+  h+='</tbody></table></div>';
+  pc.innerHTML=h;
+}
+
+// ==================== ACTIONS ====================
+function openPatient(pid){
+  var p=patients.find(function(x){return x.id===pid});if(!p)return;
+  var ll=(p.labResults||[])[0]||{},lf=(p.fibroScanHistory||[]).slice(-1)[0]||{};
+  var h='<div class="sheet-handle"></div><div style="font-size:18px;font-weight:700;margin-bottom:16px;">🚨 '+p.name+' · 预警详情</div>';
+  h+='<div class="detail-row"><span class="detail-label">病种</span><span class="detail-val">'+DISEASE_TYPES[p.diseaseType].name+'</span></div>';
+  h+='<div class="detail-row"><span class="detail-label">风险等级</span><span class="detail-val" style="color:'+(p.riskLevel==='critical'?'var(--cd)':p.riskLevel==='high'?'var(--cw)':'var(--t1)')+';font-weight:600;">'+RISK_LABELS[p.riskLevel]+'</span></div>';
+  h+='<div class="detail-row"><span class="detail-label">主管医生</span><span class="detail-val">'+p.primaryDoctor+'</span></div>';
+  h+='<div class="detail-row"><span class="detail-label">年龄 / 性别</span><span class="detail-val">'+p.age+'岁 / '+(p.gender==='male'?'男':'女')+'</span></div>';
+  h+='<div class="detail-row"><span class="detail-label">健康评分</span><span class="detail-val">'+p.healthScore+'</span></div>';
+  if(lf.lsm)h+='<div class="detail-row"><span class="detail-label">FibroScan LSM</span><span class="detail-val">'+lf.lsm+' kPa</span></div>';
+  if(ll.alt!==undefined)h+='<div class="detail-row"><span class="detail-label">ALT</span><span class="detail-val">'+ll.alt+' U/L</span></div>';
+  if(ll.afp!==undefined)h+='<div class="detail-row"><span class="detail-label">AFP</span><span class="detail-val" style="color:'+(ll.afp>=7?'var(--cd)':ll.afp>=4?'var(--cw)':'var(--t1)')+';">'+ll.afp+' ng/mL</span></div>';
+  if(ll.hbvDna!==undefined)h+='<div class="detail-row"><span class="detail-label">HBV-DNA</span><span class="detail-val">'+ll.hbvDna+'</span></div>';
+  if(ll.plt!==undefined)h+='<div class="detail-row"><span class="detail-label">PLT</span><span class="detail-val">'+ll.plt+' ×10⁹/L</span></div>';
+  if(ll.alb!==undefined)h+='<div class="detail-row"><span class="detail-label">ALB</span><span class="detail-val">'+ll.alb+' g/L</span></div>';
+  h+='<div class="detail-row"><span class="detail-label">用药</span><span class="detail-val">'+(p.medications||[]).map(function(m){return m.name+' '+m.adherence7d+'%'}).join('、')+'</span></div>';
+  if(p.weightLog&&p.weightLog.length>0)h+='<div class="detail-row"><span class="detail-label">体重</span><span class="detail-val">'+p.weightLog[p.weightLog.length-1].weight+' kg ('+p.weightLog[p.weightLog.length-1].date+')</span></div>';
+  // FU history
+  h+='<div style="margin-top:12px;"><div style="font-weight:600;margin-bottom:8px;">📋 随访历史</div>';
+  var allFU=[].concat(p.followUpHistory||[]).concat(p.followUpPlan||[]).sort(function(a,b){return new Date(b.date)-new Date(a.date)});
+  allFU.forEach(function(f){var st=f.status==='completed'?'✅ 已完成':f.status==='upcoming'?'⏳ 待办':'📅 计划中';h+='<div class="detail-row"><span class="detail-label">'+f.date+'</span><span class="detail-val">'+st+(f.completion!==undefined?' · '+f.completion+'%':'')+'</span></div>'});
+  h+='</div>';
+  document.getElementById('modalContent').innerHTML=h+'<button class="btn-p btn-block" style="margin-top:16px;" onclick="document.getElementById(\'modal\').style.display=\'none\'">关闭</button>';
+  document.getElementById('modal').style.display='flex';
+}
+
+function refreshAll(){localStorage.removeItem(SK);refresh();render()}
+</script>
+</body>
+</html>

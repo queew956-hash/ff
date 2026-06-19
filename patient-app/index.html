@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>爱肝一生 · 患者端</title>
+  <link rel="stylesheet" href="../shared/design-tokens.css">
+  <link rel="stylesheet" href="patient-app.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="header-logo">🫁 爱肝一生</div>
+      </div>
+      <div class="header-right">
+        <button class="btn-icon" id="btnNotif" title="消息通知">🔔</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main" id="pageContent"></main>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar">
+      <button class="tab-item active" data-tab="home">
+        <span class="tab-icon">🏠</span>
+        <span class="tab-label">健康首页</span>
+      </button>
+      <button class="tab-item" data-tab="followup">
+        <span class="tab-icon">📋</span>
+        <span class="tab-label">随访中心</span>
+      </button>
+      <button class="tab-item" data-tab="profile">
+        <span class="tab-icon">👤</span>
+        <span class="tab-label">我的</span>
+      </button>
+      <button class="tab-item" data-tab="portrait">
+        <span class="tab-icon">🧬</span>
+        <span class="tab-label">健康画像</span>
+      </button>
+    </nav>
+
+    <!-- Floating AI Button -->
+    <div class="fab-ai" id="fabBtn">🤖</div>
+
+    <!-- Floating AI Panel -->
+    <div class="fab-panel" id="fabPanel">
+      <div class="fab-header">
+        <div class="fab-header-title">🤖 AI 肝病管理师 · 小福</div>
+        <button class="fab-close">✕</button>
+      </div>
+      <div class="fab-msgs" id="fabMsgs"></div>
+      <div class="fab-input-row">
+        <input class="fab-input" id="fabInput" type="text" placeholder="输入问题..." autocomplete="off">
+        <button class="fab-send" id="fabSend">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal" style="display:none">
+    <div class="modal-sheet" id="modalContent"></div>
+  </div>
+
+  <script src="patient-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>福瑞医科 · 爱肝一生 — 智能随访系统</title>
+  <link rel="stylesheet" href="shared/design-tokens.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #E0F7FA 0%, #F0F4F8 50%, #E8F5E9 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      max-width: 420px;
+      width: 100%;
+    }
+
+    /* Logo */
+    .logo-area {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .logo-icon {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, #007F8C, #00A3B5);
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: white;
+      box-shadow: 0 8px 24px rgba(0,127,140,0.3);
+      margin-bottom: 16px;
+    }
+    .logo-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1A2332;
+    }
+    .logo-subtitle {
+      font-size: 14px;
+      color: #5A6D80;
+      margin-top: 4px;
+    }
+
+    /* 角色卡片 */
+    .role-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .role-card {
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .role-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+    .role-card:active { transform: scale(0.98); }
+
+    .role-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .role-icon.patient { background: #E0F7FA; }
+    .role-icon.doctor { background: #E8F5E9; }
+    .role-info { margin-left: 16px; flex: 1; }
+    .role-name { font-size: 17px; font-weight: 600; color: #1A2332; }
+    .role-desc { font-size: 13px; color: #8FA0B4; margin-top: 2px; }
+    .role-arrow { color: #BFC9D4; font-size: 20px; }
+
+    /* 品牌脚注 */
+    .footer-note {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 12px;
+      color: #8FA0B4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Logo -->
+    <div class="logo-area">
+      <div class="logo-icon">🫁</div>
+      <div class="logo-title">爱肝一生</div>
+      <div class="logo-subtitle">福瑞医科 · 肝病智能随访系统</div>
+    </div>
+
+    <!-- 角色选择 -->
+    <div class="role-cards">
+      <a href="patient-app/index.html" class="role-card">
+        <div class="role-icon patient">👤</div>
+        <div class="role-info">
+          <div class="role-name">患者端</div>
+          <div class="role-desc">AI 肝病管理师 · 个性化随访 · 用药管理</div>
+        </div>
+        <span class="role-arrow">›</span>
+      </a>
+      <a href="doctor-app/index.html" class="role-card">
+        <div class="role-icon doctor">👨‍⚕️</div>
+        <div class="role-info">
+          <div class="role-name">医生端</div>
+          <div class="role-desc">患者管理 · 随访调度 · 模板配置</div>
+        </div>
+        <span class="role-arrow">›</span>
+      </a>
+      <a href="admin-app/index.html" class="role-card">
+        <div class="role-icon admin" style="background:#E3F2FD;">📊</div>
+        <div class="role-info">
+          <div class="role-name">监管端</div>
+          <div class="role-desc">数据看板 · 报表中心 · 质量管理</div>
+        </div>
+        <span class="role-arrow">›</span>
+      </a>
+    </div>
+
+    <div class="footer-note">
+      让每一个家庭远离肝癌<br>内蒙古福瑞医疗科技股份有限公司
+    </div>
+  </div>
+</body>
+</html>

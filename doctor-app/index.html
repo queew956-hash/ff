@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>爱肝一生 · 医生端</title>
+  <link rel="stylesheet" href="../shared/design-tokens.css">
+  <link rel="stylesheet" href="doctor-app.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div>
+        <div class="header-logo">🫁 爱肝一生</div>
+        <div class="header-tag">福瑞医科 · 医生工作站</div>
+      </div>
+      <div class="header-right">
+        <button class="btn-icon" id="btnNotif" style="position:relative;">
+          🔔
+          <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main" id="pageContent"></main>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar">
+      <button class="tab-item active" data-tab="workbench">
+        <span class="tab-icon">💻</span>
+        <span class="tab-label">工作台</span>
+      </button>
+      <button class="tab-item" data-tab="patients">
+        <span class="tab-icon">👥</span>
+        <span class="tab-label">患者管理</span>
+      </button>
+      <button class="tab-item" data-tab="followup">
+        <span class="tab-icon">📋</span>
+        <span class="tab-label">随访管理</span>
+      </button>
+      <button class="tab-item" data-tab="me">
+        <span class="tab-icon">👤</span>
+        <span class="tab-label">我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Notification Panel -->
+  <div class="notif-panel" id="notifPanel"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Patient Detail Modal -->
+  <div class="modal-overlay" id="modal" style="display:none">
+    <div class="modal-sheet" id="modalContent"></div>
+  </div>
+
+  <!-- Template Modal -->
+  <div class="modal-overlay" id="modal2" style="display:none">
+    <div class="modal-sheet" id="modalContent2"></div>
+  </div>
+
+  <script src="doctor-app.js"></script>
+</body>
+</html>

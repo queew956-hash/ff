@@ -611,6 +611,31 @@ function renderHome(page) {
     </div>
   </div>`;
 
+  // === AI RISK PREDICTION CARD ===
+  if (typeof PredictEngine !== 'undefined' && PredictEngine.ComprehensiveProfile) {
+      var profile = PredictEngine.ComprehensiveProfile(p);
+      var amap = profile.aMAP, fib4 = profile.FIB4, traj = profile.lsmTrajectory;
+      var medResp = profile.medicationResponse;
+      var riskGauge = amap.value < 50 ? '#66BB6A' : amap.value < 60 ? '#FFA726' : '#EF5350';
+      html += '<div class=\"prediction-card\">';
+      html += '<div class=\"pred-header\"><span>🧬 AI 风险预测与治疗指导</span><span style=\"font-size:10px;color:#007F8C;\">aMAP + FIB-4 + LSM 轨迹模型</span></div>';
+      html += '<div class=\"pred-grid\">';
+      html += '<div class=\"pred-item\"><div class=\"pred-gauge\" style=\"background:conic-gradient('+riskGauge+' '+amap.value+'%,#E0E6ED 0)\"><div class=\"pred-gauge-inner\"><span class=\"pg-val\" style=\"color:'+riskGauge+';\">'+amap.value+'</span><span class=\"pg-lbl\">aMAP</span></div></div><div class=\"pred-label\">5年肝癌风险</div><div class=\"pred-sub\">'+amap.level+'</div></div>';
+      var fibClr = fib4.risk === 'low' ? '#66BB6A' : fib4.risk === 'medium' ? '#FFA726' : '#EF5350';
+      html += '<div class=\"pred-item\"><div class=\"pred-gauge\" style=\"background:conic-gradient('+fibClr+' '+Math.min(100,fib4.value*25)+'%,#E0E6ED 0)\"><div class=\"pred-gauge-inner\"><span class=\"pg-val\" style=\"color:'+fibClr+';\">'+fib4.value.toFixed(1)+'</span><span class=\"pg-lbl\">FIB-4</span></div></div><div class=\"pred-label\">纤维化程度</div><div class=\"pred-sub\">'+fib4.level+'</div></div>';
+      if (traj) {
+        var trendEmoji = traj.trend === 'improving' ? '📉' : traj.trend === 'worsening' ? '📈' : '➡️';
+        html += '<div class=\"pred-item\"><div class=\"pred-gauge\" style=\"background:conic-gradient(#4DD0E1 70%,#E0E6ED 0)\"><div class=\"pred-gauge-inner\"><span class=\"pg-val\" style=\"color:#4DD0E1;\">'+traj.currentLSM+'</span><span class=\"pg-lbl\">kPa</span></div></div><div class=\"pred-label\">当前 LSM '+trendEmoji+'</div><div class=\"pred-sub\">'+(traj.trend === 'improving' ? '预计 '+traj.projectedDate+' 达标' : '需加强治疗')+'</div></div>';
+      } else {
+        html += '<div class=\"pred-item\"><div class=\"pred-gauge\" style=\"background:#E0E6ED\"><div class=\"pred-gauge-inner\"><span class=\"pg-val\">--</span><span class=\"pg-lbl\">LSM</span></div></div><div class=\"pred-label\">需要更多数据</div><div class=\"pred-sub\">至少2次FibroScan</div></div>';
+      }
+      if (medResp) {
+        var mrClr = medResp.score >= 80 ? '#66BB6A' : medResp.score >= 60 ? '#FFA726' : '#EF5350';
+        html += '<div class=\"pred-item\"><div class=\"pred-gauge\" style=\"background:conic-gradient('+mrClr+' '+medResp.score+'%,#E0E6ED 0)\"><div class=\"pred-gauge-inner\"><span class=\"pg-val\" style=\"color:'+mrClr+';\">'+medResp.score+'</span><span class=\"pg-lbl\">分</span></div></div><div class=\"pred-label\">用药响应指数</div><div class=\"pred-sub\">'+(medResp.level==='excellent'?'优异':medResp.level==='good'?'良好':'需改善')+(!medResp.lsmImproved?' · 建议加用抗纤维化药物':'')+'</div></div>';
+      }
+      html += '</div></div>';
+  }
+
   // AI Tip
   html += `<div class="ai-tip">
     <div class="ai-tip-icon">🤖</div>

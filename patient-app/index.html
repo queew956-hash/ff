@@ -67,6 +67,19 @@
     <div class="modal-sheet" id="modalContent"></div>
   </div>
 
+  <style>
+    .prediction-card{background:linear-gradient(135deg,#f8fafc,#eef2f7);border-radius:16px;padding:16px;margin-bottom:16px;border:1px solid #EEF2F7;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    .pred-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:700;font-size:15px;color:#1A2332}
+    .pred-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .pred-item{text-align:center}
+    .pred-gauge{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
+    .pred-gauge-inner{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .pg-val{font-size:17px;font-weight:800;line-height:1}
+    .pg-lbl{font-size:9px;color:#8FA0B4;margin-top:1px}
+    .pred-label{font-size:11px;font-weight:600;color:#1A2332}
+    .pred-sub{font-size:10px;color:#8FA0B4;margin-top:2px}
+  </style>
+  <script src="../shared/ai-prediction.js"></script>
   <script src="patient-app.js"></script>
 </body>
 </html>

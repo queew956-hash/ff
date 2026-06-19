@@ -798,6 +798,58 @@ function showPatientDetail(pid) {
     <div id="aiPlanResult"></div>
   </div>`;
 
+  // === AI RISK PREDICTION PANEL ===
+  if (typeof PredictEngine !== 'undefined' && PredictEngine.ComprehensiveProfile) {
+    var prof = PredictEngine.ComprehensiveProfile(p);
+    var amap = prof.aMAP, fib4 = prof.FIB4, traj = prof.lsmTrajectory;
+    var decomp = prof.decompensation, medResp = prof.medicationResponse;
+    var interv = prof.intervention;
+    var urgencyClr = interv.urgency === "critical" ? "#C62828" : interv.urgency === "high" ? "#F57C00" : "#007F8C";
+    html += "<div class=\"detail-block\">";
+    html += "<div class=\"detail-block-title\">🧬 AI 预测引擎 · 临床决策支持</div>";
+    // Risk scores row
+    html += "<div style=\"display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;\">";
+    var ac = amap.value < 50 ? "#2E7D32" : amap.value < 60 ? "#F57C00" : "#C62828";
+    html += "<div style=\"background:var(--color-bg);border-radius:8px;padding:12px;text-align:center;\"><div style=\"font-size:24px;font-weight:800;color:"+ac+"\">"+amap.value+"</div><div style=\"font-size:11px;color:var(--color-text-tertiary);\">aMAP 肝癌风险</div><div style=\"font-size:10px;color:var(--color-text-secondary);\">"+amap.level+"</div></div>";
+    var fc = fib4.risk === "low" ? "#2E7D32" : fib4.risk === "medium" ? "#F57C00" : "#C62828";
+    html += "<div style=\"background:var(--color-bg);border-radius:8px;padding:12px;text-align:center;\"><div style=\"font-size:24px;font-weight:800;color:"+fc+"\">"+fib4.value.toFixed(1)+"</div><div style=\"font-size:11px;color:var(--color-text-tertiary);\">FIB-4 纤维化</div><div style=\"font-size:10px;color:var(--color-text-secondary);\">"+fib4.level+"</div></div>";
+    var dc = decomp.level === "high" ? "#C62828" : decomp.level === "medium" ? "#F57C00" : "#2E7D32";
+    html += "<div style=\"background:var(--color-bg);border-radius:8px;padding:12px;text-align:center;\"><div style=\"font-size:24px;font-weight:800;color:"+dc+"\">"+decomp.riskPct+"%</div><div style=\"font-size:11px;color:var(--color-text-tertiary);\">失代偿风险</div><div style=\"font-size:10px;color:var(--color-text-secondary);\">LSM "+decomp.factors.lsm+" · PLT "+decomp.factors.plt+"</div></div>";
+    html += "</div>";
+    // Treatment trajectory
+    if (traj) {
+      html += "<div style=\"background:var(--color-info-bg);border-radius:8px;padding:12px;margin-bottom:8px;\">";
+      html += "<div style=\"font-weight:600;margin-bottom:4px;\">📈 LSM 治疗轨迹</div>";
+      html += "<div style=\"font-size:13px;color:var(--color-text-secondary);\">初始 "+traj.initialLSM+" → 当前 "+traj.currentLSM+" kPa · 速率 "+traj.rate.toFixed(2)+" kPa/月";
+      if (traj.hasAntiviral) html += " · 抗病毒✅";
+      if (traj.hasAntiFibrotic) html += " · 抗纤维化✅";
+      html += "</div>";
+      if (traj.projectedDate) {
+        html += "<div style=\"font-size:12px;color:var(--color-primary);margin-top:4px;\">🎯 预计 <b>"+traj.projectedDate+"</b> 达到治疗目标 (LSM&lt;"+traj.target+" kPa)</div>";
+      }
+      if (traj.trend === "worsening") {
+        html += "<div style=\"font-size:12px;color:var(--color-danger);margin-top:4px;\">⚠️ LSM 呈上升趋势，建议强化抗纤维化治疗</div>";
+      }
+      html += "</div>";
+    }
+    // Medication response
+    if (medResp) {
+      var mrc = medResp.score >= 80 ? "#2E7D32" : medResp.score >= 60 ? "#F57C00" : "#C62828";
+      html += "<div style=\"background:var(--color-bg);border-radius:8px;padding:12px;margin-bottom:8px;\">";
+      html += "<div style=\"font-weight:600;margin-bottom:4px;\">💊 用药响应评估</div>";
+      html += "<div style=\"font-size:13px;color:var(--color-text-secondary);\">响应指数 <b style=\"color:"+mrc+"\">"+medResp.score+"/100</b> · 近7日依从 "+medResp.avgAdh+"%";
+      if (!medResp.lsmImproved) html += " · ⚠️ LSM 未改善";
+      if (!medResp.hasBoth) html += " · 建议联合抗纤维化";
+      html += "</div></div>";
+    }
+    // Optimal intervention window
+    html += "<div style=\"background:linear-gradient(135deg,"+(interv.urgency==="critical"?"#FFF5F5":interv.urgency==="high"?"#FFF8E1":"#F0FAF8")+",#fff);border:1px solid "+urgencyClr+";border-radius:8px;padding:12px;\">";
+    html += "<div style=\"font-weight:700;color:"+urgencyClr+";margin-bottom:4px;\">🎯 最佳介入窗口："+(interv.urgency==="critical"?"🚨 紧急":interv.urgency==="high"?"⚠️ 优先":"✅ 常规")+"</div>";
+    html += "<div style=\"font-size:13px;color:var(--color-text-secondary);\">"+interv.message+" · 当前阶段 <b>"+interv.stage+"</b></div>";
+    html += "<div style=\"font-size:12px;color:var(--color-text-primary);margin-top:6px;white-space:pre-line;line-height:1.6;\">"+interv.recommendedAction+"</div>";
+    html += "</div></div>";
+  }
+
   // Templates
   html += `<div class="detail-block">
     <div class="detail-block-title">📋 随访模板</div>`;

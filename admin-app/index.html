@@ -239,6 +239,7 @@ input,select{font-family:inherit;outline:none;font-size:var(--fs-md)}
 </div>
 <div class="modal-overlay" id="modal" style="display:none"><div class="modal-sheet" id="modalContent"></div></div>
 
+<script src="../shared/ai-prediction.js"></script>
 <script>
 var SK='ff_patients',SK_SYM='ff_symptoms';
 var DISEASE_TYPES={chb:{name:'慢性乙型肝炎',icon:'🦠'},mafld:{name:'脂肪性肝病',icon:'🫁'},cirrhosis:{name:'肝硬化',icon:'⚠️'},hccPost:{name:'肝癌术后',icon:'🎗️'},chc:{name:'慢性丙型肝炎',icon:'🔬'},ald:{name:'酒精性肝病',icon:'🍺'},aih:{name:'自身免疫性肝病',icon:'🛡️'}};
@@ -397,6 +398,53 @@ function renderCockpit(){
     });
     h+='</div></div>';
   }
+
+  // === POPULATION PREDICTIVE ANALYTICS ===
+  if (typeof PredictEngine !== 'undefined') {
+    var popScores = patients.map(function(p) {
+      var profile = PredictEngine.ComprehensiveProfile(p);
+      return {
+        name: p.name,
+        disease: DISEASE_TYPES[p.diseaseType].name,
+        risk: profile.aMAP.value,
+        fib4: profile.FIB4.value,
+        decomp: profile.decompensation.riskPct,
+        lsmTrend: profile.lsmTrajectory ? profile.lsmTrajectory.trend : 'unknown',
+        medScore: profile.medicationResponse ? profile.medicationResponse.score : 0,
+        urgency: profile.intervention.urgency
+      };
+    });
+    var highRisk = popScores.filter(function(s) { return s.risk >= 60; });
+    var worsening = popScores.filter(function(s) { return s.lsmTrend === 'worsening'; });
+    var criticalIntervention = popScores.filter(function(s) { return s.urgency === 'critical' || s.urgency === 'high'; });
+    var avgResponse = Math.round(popScores.reduce(function(s, x) { return s + x.medScore; }, 0) / Math.max(1, popScores.length));
+
+    h+='<div class="cp-card" style="margin-top:24px;"><div class="cpc-title"><span class="icon">🧬</span>群体预测分析 · AI 大数据洞察</div>';
+    h+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">';
+    h+='<div style="background:rgba(255,255,255,.03);border-radius:10px;padding:16px;text-align:center;"><div style="font-size:28px;font-weight:900;color:#EF5350;">'+highRisk.length+'</div><div style="font-size:11px;color:rgba(255,255,255,.3);">高肝癌风险 (aMAP≥60)</div><div style="font-size:10px;color:rgba(255,255,255,.15);">'+(patients.length>0?Math.round(highRisk.length/patients.length*100):0)+'% of cohort</div></div>';
+    h+='<div style="background:rgba(255,255,255,.03);border-radius:10px;padding:16px;text-align:center;"><div style="font-size:28px;font-weight:900;color:#FFA726;">'+worsening.length+'</div><div style="font-size:11px;color:rgba(255,255,255,.3);">LSM 恶化趋势</div><div style="font-size:10px;color:rgba(255,255,255,.15);">需强化干预</div></div>';
+    h+='<div style="background:rgba(255,255,255,.03);border-radius:10px;padding:16px;text-align:center;"><div style="font-size:28px;font-weight:900;color:#4DD0E1;">'+criticalIntervention.length+'</div><div style="font-size:11px;color:rgba(255,255,255,.3);">需优先介入</div><div style="font-size:10px;color:rgba(255,255,255,.15);">黄金窗口期</div></div>';
+    h+='<div style="background:rgba(255,255,255,.03);border-radius:10px;padding:16px;text-align:center;"><div style="font-size:28px;font-weight:900;color:#66BB6A;">'+avgResponse+'</div><div style="font-size:11px;color:rgba(255,255,255,.3);">平均用药响应</div><div style="font-size:10px;color:rgba(255,255,255,.15);">满分100 · '+(avgResponse>=70?'整体良好':'需改善')+'</div></div>';
+    h+='</div>';
+
+    // Risk distribution bar
+    h+='<div style="font-size:13px;color:rgba(255,255,255,.3);margin-bottom:8px;">aMAP 风险分布</div>';
+    var riskBuckets = {low: 0, medium: 0, high: 0};
+    popScores.forEach(function(s) { if (s.risk < 50) riskBuckets.low++; else if (s.risk < 60) riskBuckets.medium++; else riskBuckets.high++; });
+    var total = patients.length || 1;
+    h+='<div class="cp-progress-row"><span class="cp-progress-lbl">低危 &lt;50</span><div class="cp-progress-bar"><div class="cp-progress-fill" style="width:'+Math.round(riskBuckets.low/total*100)+'%;background:#66BB6A;">'+riskBuckets.low+'人</div></div></div>';
+    h+='<div class="cp-progress-row"><span class="cp-progress-lbl">中危 50-60</span><div class="cp-progress-bar"><div class="cp-progress-fill" style="width:'+Math.round(riskBuckets.medium/total*100)+'%;background:#FFA726;">'+riskBuckets.medium+'人</div></div></div>';
+    h+='<div class="cp-progress-row"><span class="cp-progress-lbl">高危 &gt;60</span><div class="cp-progress-bar"><div class="cp-progress-fill" style="width:'+Math.round(riskBuckets.high/total*100)+'%;background:#EF5350;">'+riskBuckets.high+'人</div></div></div>';
+
+    // Intervention recommendation
+    if (criticalIntervention.length > 0) {
+      h+='<div style="margin-top:12px;padding:12px;background:rgba(239,83,80,.08);border:1px solid rgba(239,83,80,.2);border-radius:10px;font-size:13px;color:rgba(255,255,255,.7);">';
+      h+='<b style="color:#EF5350;">🎯 建议</b>：'+criticalIntervention.length+' 位患者处于治疗黄金窗口期，建议优先安排随访和强化抗纤维化治疗。早期干预可降低疾病进展风险 <b>40-60%</b>。';
+      h+='</div>';
+    }
+    h+='</div>';
+  }
+
   h+='</div></div>';
   pc.innerHTML=h;
 }
